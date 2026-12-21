@@ -38,7 +38,7 @@ input,select{width:100%;box-sizing:border-box;padding:9px;border:1px solid var(-
 <script>
 /* ===== مزامنة وتسجيل دخول (PythonAnywhere) ===== */
 (function(){
-var SERVER='https://USERNAME.pythonanywhere.com';
+var SERVER='https://station.pythonanywhere.com';
 if(location.protocol.indexOf('http')===0&&/pythonanywhere\.com$/.test(location.hostname))SERVER=location.origin;
 var pending=0,wseq=0,subs=[],started=false,online=null;
 function ls(k){try{return localStorage.getItem(k)}catch(e){return null}}
