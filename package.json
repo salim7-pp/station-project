@@ -1,0 +1,35 @@
+{
+  "name": "site",
+  "productName": "site",
+  "version": "1.0.0",
+  "description": "site",
+  "author": "site",
+  "main": "main.js",
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ghbuilder.site",
+    "productName": "site",
+    "files": [
+      "main.js",
+      "site/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-Portable-${version}.${ext}"
+    }
+  }
+}
