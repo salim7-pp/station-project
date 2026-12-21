@@ -1,4 +1,4 @@
-package com.ghbuilder.stationapk;
+package com.ghbuilder.site;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
