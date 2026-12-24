@@ -6,7 +6,7 @@
   "devDependencies": { "electron": "38.0.0", "electron-builder": "26.0.12" },
   "build": {
     "appId": "dz.station.mrimeche",
-    "productName": "محطة الوقود",
+    "productName": "Station merimeche",
     "files": ["main.js", "index.html", "station_icon.ico"],
     "win": { "icon": "station_icon.ico" }
   }
