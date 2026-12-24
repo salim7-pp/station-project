@@ -1,4 +1,4 @@
-name: Build HTML App (GH Builder)
+name: Build Electron (GH Builder)
 on: [push, workflow_dispatch]
 permissions:
   contents: write

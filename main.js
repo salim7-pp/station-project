@@ -1,23 +1,6 @@
-const { app, BrowserWindow, Menu, shell } = require('electron');
-const path = require('path');
-if (!app.requestSingleInstanceLock()) app.quit();
-let win;
-function createWindow() {
-  win = new BrowserWindow({
-    width: 1200, height: 800,
-    title: "site",
-    autoHideMenuBar: true, show: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
-  });
-  Menu.setApplicationMenu(null);
-  
-  win.once('ready-to-show', () => win.show());
-  win.webContents.setWindowOpenHandler(({ url }) => {
-    if (/^https?:/i.test(url)) { shell.openExternal(url); return { action: 'deny' }; }
-    return { action: 'allow' };
-  });
-  win.loadFile(path.join(__dirname, 'site', "index.html"));
-}
-app.whenReady().then(createWindow);
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
+const { app, BrowserWindow } = require('electron');
+app.whenReady().then(() => {
+  const w = new BrowserWindow({ width: 1200, height: 800, icon: __dirname + '/station_icon.ico', autoHideMenuBar: true });
+  w.loadFile('index.html');
+});
 app.on('window-all-closed', () => app.quit());

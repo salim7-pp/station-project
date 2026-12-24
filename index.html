@@ -5,7 +5,7 @@
 <title>محطة الوقود مريمش ميناء بوالديس</title>
 <meta name="claude:search" content="برنامج تسيير محطة وقود بثلاث مضخات وثلاثة خزانات. يسجل مؤشر العداد (اللانداكس) والمبيعات ووصل البيع وديون الزبائن والمصاريف وتحويلات الأموال للإدارة العامة ومقارنة المؤشر بالوصولات وطباعة تقارير مفصّلة لكل قسم ومزامنة البيانات بين الأجهزة ونسخ احتياطي للبيانات والمشتريات والمخزون، ويعرض تقارير يومية وشهرية وسنوية بأسعار بيع متغيرة.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
+<link rel="icon" href="/station_icon.ico"><link rel="apple-touch-icon" href="/icon-192.png"><link rel="manifest" href="/manifest.json"><style>
 :root{--bg:#f6f7f9;--fg:#1d2430;--card:#fff;--ac:#0b6e4f;--bd:#d9dde3;--mut:#667085;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--fg:#eef1f5;--card:#1e242e;--ac:#3fbf93;--bd:#333c4a;--mut:#9aa4b2}}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Segoe UI",Tahoma,sans-serif;font-size:15px}
@@ -101,9 +101,21 @@ function userBar(){
 }
 if(!ls('fs_tok'))showLogin();else userBar();
 
+var flushing=null;
+function getQ(){try{return JSON.parse(ls('fs_q'))||{}}catch(e){return {}}}
+function flush(){
+  if(flushing)return flushing.then(flush);
+  var q=getQ(),p=Object.keys(q)[0];
+  if(!p||!ls('fs_tok'))return Promise.resolve();
+  var it=q[p];pending++;wseq++;
+  function done(){var n=getQ();if(JSON.stringify(n[p])===JSON.stringify(it)){delete n[p];lset('fs_q',JSON.stringify(n))}}
+  flushing=req(it.m,'/api/doc/'+encodeURI(p),it.b).then(done,function(e){if(e.message!=='غير مسموح')throw e;done()})
+    .then(function(){pending--;flushing=null},function(e){pending--;flushing=null;throw e});
+  return flushing.then(flush);
+}
 function write(method,p,body){
-  pending++;wseq++;
-  return req(method,'/api/doc/'+encodeURI(p),body).then(function(x){pending--;return x},function(e){pending--;throw e});
+  var q=getQ();delete q[p];q[p]={m:method,b:body};lset('fs_q',JSON.stringify(q));
+  return flush();
 }
 function colOf(k,all){
   var docs=[];
@@ -114,6 +126,7 @@ function colOf(k,all){
 }
 function poll(){
   if(pending>0||!ls('fs_tok'))return;
+  if(Object.keys(getQ()).length){flush().then(poll,function(){});return}
   var seq=wseq;
   req('GET','/api/all').then(function(r){
     if(pending>0||seq!==wseq)return;
